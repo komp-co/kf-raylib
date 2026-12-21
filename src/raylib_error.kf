@@ -1,0 +1,32 @@
+/// Why the wrapper could not give what was asked for.
+@derive(Clone)
+pub enum RaylibError {
+    /// The raylib library is not installed, or is too old.
+    NotInstalled
+    /// The system gave no window, or no graphics context for it.
+    WindowFailed
+    /// There is one window at a time, and it is still open.
+    WindowAlreadyOpen
+    /// There is no window yet, and a texture needs one.
+    NoWindow
+    /// No audio device could be opened.
+    NoAudio
+    /// The file at this path is missing or not in a format raylib reads.
+    LoadFailed(String)
+    /// The file at this path could not be written.
+    SaveFailed(String)
+}
+
+impl Display for RaylibError {
+    fun display(out: &var dyn Write): void {
+        when (self) {
+            NotInstalled => { out.write_str("raylib is not installed, or is too old") }
+            WindowFailed => { out.write_str("the window could not be opened") }
+            WindowAlreadyOpen => { out.write_str("a window is already open") }
+            NoWindow => { out.write_str("open a window before loading a texture") }
+            NoAudio => { out.write_str("no audio device could be opened") }
+            LoadFailed(path) => { out.write_str("${path}: could not be loaded".as_str()) }
+            SaveFailed(path) => { out.write_str("${path}: could not be written".as_str()) }
+        }
+    }
+}

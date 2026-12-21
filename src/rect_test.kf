@@ -1,0 +1,34 @@
+import core.assert.assert_eq
+import testing.test
+
+fun tile(): Rect { return Rect.new(10, 20, 30, 40) }
+
+@test
+fun the_top_left_corner_is_inside(): void {
+    assert_eq(tile().contains(Vec2.new(10, 20)), true, "the left and top edges belong to it")
+}
+
+@test
+fun the_right_edge_is_outside(): void {
+    assert_eq(tile().contains(Vec2.new(40, 30)), false, "it belongs to the tile beside")
+}
+
+@test
+fun the_bottom_edge_is_outside(): void {
+    assert_eq(tile().contains(Vec2.new(15, 60)), false, "it belongs to the tile below")
+}
+
+@test
+fun touching_rects_do_not_overlap(): void {
+    assert_eq(tile().overlaps(Rect.new(40, 20, 5, 5)), false, "they share an edge and no area")
+}
+
+@test
+fun a_rect_inside_another_overlaps_it(): void {
+    assert_eq(tile().overlaps(Rect.new(15, 25, 2, 2)), true, "no edges cross, and it still counts")
+}
+
+@test
+fun the_center_is_halfway_along_both_sides(): void {
+    assert_eq(near(tile().center(), Vec2.new(25, 40)), true, "from the corner, not from zero")
+}

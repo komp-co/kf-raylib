@@ -1,0 +1,8 @@
+[project]
+name = "starter"
+version = "0.1.0"
+kind = "bin"
+kflat = "0.30"
+
+[dependencies]
+kf_raylib = { path = "../.." }

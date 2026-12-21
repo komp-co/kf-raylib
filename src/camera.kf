@@ -1,0 +1,46 @@
+extern "C" fun kf_rl_camera_to_world(
+    x: float32, y: float32, tx: float32, ty: float32, ox: float32, oy: float32,
+    zoom: float32, rotation: float32, axis: int32
+): float32
+extern "C" fun kf_rl_camera_to_screen(
+    x: float32, y: float32, tx: float32, ty: float32, ox: float32, oy: float32,
+    zoom: float32, rotation: float32, axis: int32
+): float32
+
+/// Which part of the world the window shows: `target` in the world appears at
+/// `offset` in the window.
+@derive(Copy)
+pub struct Camera {
+    pub var target: Vec2
+    pub var offset: Vec2
+    pub var zoom: float32
+    /// In degrees, clockwise.
+    pub var rotation: float32
+}
+
+impl Camera {
+    /// Shows `target` in the middle of `window`.
+    pub static fun centered(target: Vec2, window: &Window): Camera {
+        val middle = window.size().scaled(0.5)
+        return Camera { target: target, offset: middle, zoom: 1.0, rotation: 0.0 }
+    }
+
+    /// The place in the world shown at `point` in the window, such as the one
+    /// under the mouse.
+    pub fun to_world(point: Vec2): Vec2 {
+        val t = self.target
+        val o = self.offset
+        val x = kf_rl_camera_to_world(point.x, point.y, t.x, t.y, o.x, o.y, self.zoom, self.rotation, 0)
+        val y = kf_rl_camera_to_world(point.x, point.y, t.x, t.y, o.x, o.y, self.zoom, self.rotation, 1)
+        return Vec2.new(x, y)
+    }
+
+    /// Where in the window `point` in the world is shown.
+    pub fun to_screen(point: Vec2): Vec2 {
+        val t = self.target
+        val o = self.offset
+        val x = kf_rl_camera_to_screen(point.x, point.y, t.x, t.y, o.x, o.y, self.zoom, self.rotation, 0)
+        val y = kf_rl_camera_to_screen(point.x, point.y, t.x, t.y, o.x, o.y, self.zoom, self.rotation, 1)
+        return Vec2.new(x, y)
+    }
+}

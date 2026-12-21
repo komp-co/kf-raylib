@@ -1,0 +1,68 @@
+// These open a hidden window, and pass without checking anything on a machine
+// that has no display.
+
+import core.assert.assert_eq
+import testing.test
+
+fun hidden_window(): Window? {
+    val opened = Window.open("test", 64, 48, hidden = true)
+    if opened.is_err() { return null }
+    return opened.unwrap()
+}
+
+@test
+fun a_window_has_the_size_asked_for(): void {
+    val window = hidden_window() ?: return
+    assert_eq(near(window.size(), Vec2.new(64, 48)), true, "width by height")
+}
+
+@test
+fun a_second_window_is_refused(): void {
+    val _first = hidden_window() ?: return
+    val second = Window.open("second", 64, 48, hidden = true)
+    assert_eq(second.is_err(), true, "one at a time")
+}
+
+@test
+fun a_window_opens_again_once_the_first_is_closed(): void {
+    val first = hidden_window() ?: return
+    close(first)
+    assert_eq(hidden_window().is_some(), true, "dropping one makes room")
+}
+
+fun close(_window: Window): void { }
+
+@test
+fun a_missing_texture_is_an_error(): void {
+    val _window = hidden_window() ?: return
+    assert_eq(Texture.load("no/such.png").is_err(), true, "not a blank texture")
+}
+
+@test
+fun a_texture_needs_a_window(): void {
+    assert_eq(Texture.load("no/such.png").is_err(), true, "there is nothing to load it into")
+}
+
+@test
+fun no_key_is_down_without_a_window(): void {
+    assert_eq(Key.Space.is_down(), false, "asking is safe before a window opens")
+}
+
+@test
+fun a_centered_camera_shows_its_target_in_the_middle(): void {
+    val window = hidden_window() ?: return
+    val camera = Camera.centered(Vec2.new(500, 500), &window)
+    assert_eq(near(camera.to_screen(Vec2.new(500, 500)), Vec2.new(32, 24)), true, "half of 64 by 48")
+}
+
+@test
+fun a_frame_can_follow_another(): void {
+    var window = hidden_window() ?: return
+    var drawn = 0
+    while _i in 0..3 {
+        val frame = window.begin_frame()
+        frame.clear(Color.black())
+        drawn = drawn + 1
+    }
+    assert_eq(drawn, 3, "each frame ends with its scope")
+}

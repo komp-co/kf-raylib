@@ -1,0 +1,233 @@
+extern "C" fun kf_rl_key_down(key: int32): bool
+extern "C" fun kf_rl_key_pressed(key: int32): bool
+extern "C" fun kf_rl_key_released(key: int32): bool
+
+/// A key by its place on a US keyboard, whatever is printed on it.
+@derive(Copy, Equal)
+pub enum Key {
+    Apostrophe
+    Comma
+    Minus
+    Period
+    Slash
+    Digit0
+    Digit1
+    Digit2
+    Digit3
+    Digit4
+    Digit5
+    Digit6
+    Digit7
+    Digit8
+    Digit9
+    Semicolon
+    Equal
+    A
+    B
+    C
+    D
+    E
+    F
+    G
+    H
+    I
+    J
+    K
+    L
+    M
+    N
+    O
+    P
+    Q
+    R
+    S
+    T
+    U
+    V
+    W
+    X
+    Y
+    Z
+    LeftBracket
+    Backslash
+    RightBracket
+    Grave
+    Space
+    Escape
+    Enter
+    Tab
+    Backspace
+    Insert
+    Delete
+    Right
+    Left
+    Down
+    Up
+    PageUp
+    PageDown
+    Home
+    End
+    CapsLock
+    ScrollLock
+    NumLock
+    PrintScreen
+    Pause
+    F1
+    F2
+    F3
+    F4
+    F5
+    F6
+    F7
+    F8
+    F9
+    F10
+    F11
+    F12
+    LeftShift
+    LeftControl
+    LeftAlt
+    LeftSuper
+    RightShift
+    RightControl
+    RightAlt
+    RightSuper
+    Keypad0
+    Keypad1
+    Keypad2
+    Keypad3
+    Keypad4
+    Keypad5
+    Keypad6
+    Keypad7
+    Keypad8
+    Keypad9
+    KeypadDecimal
+    KeypadDivide
+    KeypadMultiply
+    KeypadSubtract
+    KeypadAdd
+    KeypadEnter
+    KeypadEqual
+}
+
+impl Key {
+    /// True for as long as it is held.
+    pub fun is_down(): bool { return kf_rl_key_down(self.code()) }
+
+    /// True for the one frame it went down in.
+    pub fun is_pressed(): bool { return kf_rl_key_pressed(self.code()) }
+
+    /// True for the one frame it came up in.
+    pub fun is_released(): bool { return kf_rl_key_released(self.code()) }
+
+    /// raylib's `KeyboardKey` value.
+    fun code(): int32 {
+        return when (self) {
+            Apostrophe => 39
+            Comma => 44
+            Minus => 45
+            Period => 46
+            Slash => 47
+            Digit0 => 48
+            Digit1 => 49
+            Digit2 => 50
+            Digit3 => 51
+            Digit4 => 52
+            Digit5 => 53
+            Digit6 => 54
+            Digit7 => 55
+            Digit8 => 56
+            Digit9 => 57
+            Semicolon => 59
+            Equal => 61
+            A => 65
+            B => 66
+            C => 67
+            D => 68
+            E => 69
+            F => 70
+            G => 71
+            H => 72
+            I => 73
+            J => 74
+            K => 75
+            L => 76
+            M => 77
+            N => 78
+            O => 79
+            P => 80
+            Q => 81
+            R => 82
+            S => 83
+            T => 84
+            U => 85
+            V => 86
+            W => 87
+            X => 88
+            Y => 89
+            Z => 90
+            LeftBracket => 91
+            Backslash => 92
+            RightBracket => 93
+            Grave => 96
+            Space => 32
+            Escape => 256
+            Enter => 257
+            Tab => 258
+            Backspace => 259
+            Insert => 260
+            Delete => 261
+            Right => 262
+            Left => 263
+            Down => 264
+            Up => 265
+            PageUp => 266
+            PageDown => 267
+            Home => 268
+            End => 269
+            CapsLock => 280
+            ScrollLock => 281
+            NumLock => 282
+            PrintScreen => 283
+            Pause => 284
+            F1 => 290
+            F2 => 291
+            F3 => 292
+            F4 => 293
+            F5 => 294
+            F6 => 295
+            F7 => 296
+            F8 => 297
+            F9 => 298
+            F10 => 299
+            F11 => 300
+            F12 => 301
+            LeftShift => 340
+            LeftControl => 341
+            LeftAlt => 342
+            LeftSuper => 343
+            RightShift => 344
+            RightControl => 345
+            RightAlt => 346
+            RightSuper => 347
+            Keypad0 => 320
+            Keypad1 => 321
+            Keypad2 => 322
+            Keypad3 => 323
+            Keypad4 => 324
+            Keypad5 => 325
+            Keypad6 => 326
+            Keypad7 => 327
+            Keypad8 => 328
+            Keypad9 => 329
+            KeypadDecimal => 330
+            KeypadDivide => 331
+            KeypadMultiply => 332
+            KeypadSubtract => 333
+            KeypadAdd => 334
+            KeypadEnter => 335
+            KeypadEqual => 336
+        }
+    }
+}

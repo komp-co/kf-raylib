@@ -1,0 +1,12 @@
+extern "C" fun kf_rl_random(low: int32, high: int32): int32
+
+pub struct Random { }
+
+impl Random {
+    /// From `low` to `high`, both included: `Random.between(1, 6)` is a die.
+    /// Opening a window seeds it from the clock.
+    pub static fun between(low: int32, high: int32): int32 {
+        if !kf_rl_available() { panic("Random.between: raylib is not installed") }
+        return kf_rl_random(low, high)
+    }
+}

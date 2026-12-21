@@ -1,0 +1,41 @@
+/// A rectangle by its top-left corner and its size.
+@derive(Copy)
+pub struct Rect {
+    pub var x: float32
+    pub var y: float32
+    pub var width: float32
+    pub var height: float32
+}
+
+impl Rect {
+    pub static fun new(x: float32, y: float32, width: float32, height: float32): Rect {
+        return Rect { x: x, y: y, width: width, height: height }
+    }
+
+    pub static fun at(position: Vec2, size: Vec2): Rect {
+        return Rect.new(position.x, position.y, size.x, size.y)
+    }
+
+    pub fun position(): Vec2 { return Vec2.new(self.x, self.y) }
+
+    pub fun size(): Vec2 { return Vec2.new(self.width, self.height) }
+
+    pub fun center(): Vec2 { return Vec2.new(self.x + self.width / 2.0, self.y + self.height / 2.0) }
+
+    pub fun moved_by(offset: Vec2): Rect {
+        return Rect.new(self.x + offset.x, self.y + offset.y, self.width, self.height)
+    }
+
+    /// The left and top edges are inside, the right and bottom ones are not,
+    /// so a point on the line between two tiles is in one of them.
+    pub fun contains(point: Vec2): bool {
+        val across = point.x >= self.x && point.x < self.x + self.width
+        return across && point.y >= self.y && point.y < self.y + self.height
+    }
+
+    /// Whether the two share any area; touching edges do not.
+    pub fun overlaps(other: Rect): bool {
+        val across = self.x < other.x + other.width && other.x < self.x + self.width
+        return across && self.y < other.y + other.height && other.y < self.y + self.height
+    }
+}

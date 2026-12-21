@@ -1,0 +1,26 @@
+import std.io.eprintln
+
+fun main(): int32 {
+    var window = when (Window.open("Starter", 960, 540)) {
+        Ok(opened) => opened
+        Err(problem) => {
+            eprintln("${problem}")
+            return 1
+        }
+    }
+
+    var player = Rect.new(100, 100, 40, 40)
+    while window.is_open() {
+        val step = 300.0 * window.delta_time()
+        if Key.Left.is_down() { player.x = player.x - step }
+        if Key.Right.is_down() { player.x = player.x + step }
+        if Key.Up.is_down() { player.y = player.y - step }
+        if Key.Down.is_down() { player.y = player.y + step }
+
+        val frame = window.begin_frame()
+        frame.clear(Color.black())
+        frame.rect(player, Color.sky_blue())
+        frame.text("Arrow keys move, Escape quits", Vec2.new(20, 20), 20, Color.light_gray())
+    }
+    return 0
+}

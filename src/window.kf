@@ -1,0 +1,80 @@
+extern "C" fun kf_rl_available(): bool
+extern "C" fun kf_rl_window_is_open(): bool
+extern "C" fun kf_rl_window_open(title: str, width: int32, height: int32, resizable: bool, hidden: bool): bool
+extern "C" fun kf_rl_window_close(): void
+extern "C" fun kf_rl_window_should_close(): bool
+extern "C" fun kf_rl_window_set_fps(fps: int32): void
+extern "C" fun kf_rl_window_fps(): int32
+extern "C" fun kf_rl_window_delta(): float32
+extern "C" fun kf_rl_window_elapsed(): float64
+extern "C" fun kf_rl_window_width(): int32
+extern "C" fun kf_rl_window_height(): int32
+extern "C" fun kf_rl_window_set_title(title: str): void
+extern "C" fun kf_rl_window_toggle_fullscreen(): void
+extern "C" fun kf_rl_window_escape_closes(closes: bool): void
+extern "C" fun kf_rl_window_show_cursor(shown: bool): void
+extern "C" fun kf_rl_frame_begin(): bool
+
+/// The program's window, closed when dropped. There is one at a time.
+pub struct Window {
+    /// Keeps a `Window` from being built outside this file.
+    val opened: bool
+}
+
+impl Window {
+    /// Opens a window running at 60 frames a second. `hidden` keeps it off
+    /// the screen, for tests.
+    pub static fun open(
+        title: str, width: int32, height: int32, resizable: bool = false, hidden: bool = false
+    ): Result<Window, RaylibError> {
+        if !kf_rl_available() { return Result.Err(RaylibError.NotInstalled) }
+        if kf_rl_window_is_open() { return Result.Err(RaylibError.WindowAlreadyOpen) }
+        if !kf_rl_window_open(title, width, height, resizable, hidden) {
+            return Result.Err(RaylibError.WindowFailed)
+        }
+        return Result.Ok(Window { opened: true })
+    }
+
+    /// False once the player has asked to close it.
+    pub fun is_open(): bool { return !kf_rl_window_should_close() }
+
+    /// Starts drawing. What the frame drew is shown when it is dropped, at the
+    /// end of its scope, which is also what waits for the next one.
+    pub mutating fun begin_frame(): Frame {
+        if !kf_rl_frame_begin() { panic("begin_frame: the frame before is still being drawn") }
+        return Frame { window: &var self }
+    }
+
+    /// Seconds the last frame took, for moving things at the same speed
+    /// whatever the frame rate.
+    pub fun delta_time(): float32 { return kf_rl_window_delta() }
+
+    /// Seconds since the window opened.
+    pub fun elapsed(): float64 { return kf_rl_window_elapsed() }
+
+    pub fun frame_rate(): int32 { return kf_rl_window_fps() }
+
+    pub fun width(): int32 { return kf_rl_window_width() }
+
+    pub fun height(): int32 { return kf_rl_window_height() }
+
+    pub fun size(): Vec2 { return Vec2.new(self.width() as float32, self.height() as float32) }
+
+    /// 0 for as fast as it goes.
+    pub mutating fun limit_frame_rate(frames_per_second: int32): void {
+        kf_rl_window_set_fps(frames_per_second)
+    }
+
+    pub mutating fun set_title(title: str): void { kf_rl_window_set_title(title) }
+
+    pub mutating fun toggle_fullscreen(): void { kf_rl_window_toggle_fullscreen() }
+
+    /// Whether Escape closes the window, as it does to begin with.
+    pub mutating fun set_escape_closes(closes: bool): void { kf_rl_window_escape_closes(closes) }
+
+    pub mutating fun set_cursor_shown(shown: bool): void { kf_rl_window_show_cursor(shown) }
+}
+
+impl Drop for Window {
+    fun drop(): void { kf_rl_window_close() }
+}

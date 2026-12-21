@@ -1,0 +1,100 @@
+extern "C" fun kf_rl_frame_end(): void
+extern "C" fun kf_rl_frame_save(path: str): bool
+extern "C" fun kf_rl_camera_begin(
+    tx: float32, ty: float32, ox: float32, oy: float32, zoom: float32, rotation: float32
+): void
+extern "C" fun kf_rl_camera_end(): void
+extern "C" fun kf_rl_clear(color: uint32): void
+extern "C" fun kf_rl_rect(x: float32, y: float32, w: float32, h: float32, color: uint32): void
+extern "C" fun kf_rl_rect_outline(
+    x: float32, y: float32, w: float32, h: float32, thickness: float32, color: uint32
+): void
+extern "C" fun kf_rl_circle(x: float32, y: float32, radius: float32, color: uint32): void
+extern "C" fun kf_rl_circle_outline(x: float32, y: float32, radius: float32, color: uint32): void
+extern "C" fun kf_rl_line(
+    x1: float32, y1: float32, x2: float32, y2: float32, thickness: float32, color: uint32
+): void
+extern "C" fun kf_rl_triangle(
+    ax: float32, ay: float32, bx: float32, by: float32, cx: float32, cy: float32, color: uint32
+): void
+extern "C" fun kf_rl_text(text: str, x: float32, y: float32, size: int32, color: uint32): void
+extern "C" fun kf_rl_text_width(text: str, size: int32): int32
+
+/// One frame being drawn, from `Window.begin_frame`. Later drawing covers
+/// earlier drawing, and it is all shown when the frame is dropped.
+pub view struct Frame {
+    val window: &var Window
+}
+
+impl Frame {
+    /// Fills the whole window. Without it the frame before shows through.
+    pub fun clear(color: Color): void { kf_rl_clear(color.packed()) }
+
+    /// Places what is drawn from here on in the world `camera` looks at,
+    /// until `reset_camera` or the end of the frame.
+    pub fun set_camera(camera: Camera): void {
+        val t = camera.target
+        val o = camera.offset
+        kf_rl_camera_begin(t.x, t.y, o.x, o.y, camera.zoom, camera.rotation)
+    }
+
+    /// Goes back to placing things in the window, for a score or a menu.
+    pub fun reset_camera(): void { kf_rl_camera_end() }
+
+    pub fun rect(area: Rect, color: Color): void {
+        kf_rl_rect(area.x, area.y, area.width, area.height, color.packed())
+    }
+
+    /// The outline lies inside `area`.
+    pub fun rect_outline(area: Rect, color: Color, thickness: float32 = 1.0): void {
+        kf_rl_rect_outline(area.x, area.y, area.width, area.height, thickness, color.packed())
+    }
+
+    pub fun circle(center: Vec2, radius: float32, color: Color): void {
+        kf_rl_circle(center.x, center.y, radius, color.packed())
+    }
+
+    pub fun circle_outline(center: Vec2, radius: float32, color: Color): void {
+        kf_rl_circle_outline(center.x, center.y, radius, color.packed())
+    }
+
+    pub fun line(start: Vec2, end: Vec2, color: Color, thickness: float32 = 1.0): void {
+        kf_rl_line(start.x, start.y, end.x, end.y, thickness, color.packed())
+    }
+
+    pub fun triangle(a: Vec2, b: Vec2, c: Vec2, color: Color): void {
+        kf_rl_triangle(a.x, a.y, b.x, b.y, c.x, c.y, color.packed())
+    }
+
+    /// `at` is the text's top-left corner, and `size` its height in pixels.
+    pub fun text(text: str, at: Vec2, size: int32, color: Color): void {
+        kf_rl_text(text, at.x, at.y, size, color.packed())
+    }
+
+    /// How wide `text` would draw `text`, in pixels.
+    pub fun text_width(text: str, size: int32): int32 { return kf_rl_text_width(text, size) }
+
+    /// The whole texture with its top-left corner at `at`.
+    pub fun texture(texture: &Texture, at: Vec2, scale: float32 = 1.0, tint: Color? = null): void {
+        texture.draw(texture.bounds(), Rect.at(at, texture.size().scaled(scale)), 0.0, false, false, tint)
+    }
+
+    /// The `source` part of the texture, stretched over `target`, such as one
+    /// tile of a sheet. `rotation` is in degrees, clockwise about the middle.
+    pub fun sprite(
+        texture: &Texture, source: Rect, target: Rect, rotation: float32 = 0.0,
+        flip_x: bool = false, flip_y: bool = false, tint: Color? = null
+    ): void {
+        texture.draw(source, target, rotation, flip_x, flip_y, tint)
+    }
+
+    /// Writes what has been drawn so far as an image; `.png` is one format.
+    pub fun save_image(path: str): Result<void, RaylibError> {
+        if !kf_rl_frame_save(path) { return Result.Err(RaylibError.SaveFailed(String.from(path))) }
+        return Result.Ok()
+    }
+}
+
+impl Drop for Frame {
+    fun drop(): void { kf_rl_frame_end() }
+}

@@ -1,0 +1,52 @@
+import core.ptr.*
+
+extern "C" fun kf_rl_texture_load(path: str, smooth: bool): Ptr<uint8>
+extern "C" fun kf_rl_texture_free(handle: Ptr<uint8>): void
+extern "C" fun kf_rl_texture_width(handle: Ptr<uint8>): int32
+extern "C" fun kf_rl_texture_height(handle: Ptr<uint8>): int32
+extern "C" fun kf_rl_texture_draw(
+    handle: Ptr<uint8>, sx: float32, sy: float32, sw: float32, sh: float32,
+    x: float32, y: float32, w: float32, h: float32, rotation: float32, tint: uint32
+): void
+
+/// An image ready to draw, freed when dropped. It can be stored anywhere, but
+/// belongs to the window it was loaded for: once that closes it draws nothing.
+pub struct Texture {
+    val handle: Ptr<uint8>
+}
+
+impl Texture {
+    /// `smooth` blends pixels when the image is scaled; leave it off for
+    /// pixel art.
+    pub static fun load(path: str, smooth: bool = false): Result<Texture, RaylibError> {
+        if !kf_rl_window_is_open() { return Result.Err(RaylibError.NoWindow) }
+        val handle = unsafe { kf_rl_texture_load(path, smooth) }
+        if ptr_is_null(handle) { return Result.Err(RaylibError.LoadFailed(String.from(path))) }
+        return Result.Ok(Texture { handle: handle })
+    }
+
+    pub fun width(): int32 { return kf_rl_texture_width(self.handle) }
+
+    pub fun height(): int32 { return kf_rl_texture_height(self.handle) }
+
+    pub fun size(): Vec2 { return Vec2.new(self.width() as float32, self.height() as float32) }
+
+    /// The whole of it, as a `source` for `Frame.sprite`.
+    pub fun bounds(): Rect { return Rect.at(Vec2.zero(), self.size()) }
+
+    internal fun draw(
+        source: Rect, target: Rect, rotation: float32, flip_x: bool, flip_y: bool, tint: Color?
+    ): void {
+        val across = if flip_x { -source.width } else { source.width }
+        val down = if flip_y { -source.height } else { source.height }
+        val color = tint ?: Color.white()
+        kf_rl_texture_draw(
+            self.handle, source.x, source.y, across, down,
+            target.x, target.y, target.width, target.height, rotation, color.packed()
+        )
+    }
+}
+
+impl Drop for Texture {
+    fun drop(): void { kf_rl_texture_free(self.handle) }
+}

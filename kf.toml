@@ -1,0 +1,11 @@
+[project]
+name = "kf_raylib"
+version = "0.1.0"
+kind = "lib"
+kflat = "0.30"
+
+[native]
+hosted_c_sources = ["native/raylib_shim.c"]
+
+[dev-dependencies]
+komp_test = "0.2"

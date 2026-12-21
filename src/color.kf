@@ -1,0 +1,39 @@
+/// A colour, 0 to 255 per channel; `alpha` 0 is transparent.
+@derive(Copy, Equal)
+pub struct Color {
+    pub val red: uint8
+    pub val green: uint8
+    pub val blue: uint8
+    pub val alpha: uint8
+}
+
+impl Color {
+    pub static fun rgb(red: uint8, green: uint8, blue: uint8, alpha: uint8 = 255): Color {
+        return Color { red: red, green: green, blue: blue, alpha: alpha }
+    }
+
+    pub static fun white(): Color { return Color.rgb(255, 255, 255) }
+    pub static fun light_gray(): Color { return Color.rgb(200, 200, 200) }
+    pub static fun gray(): Color { return Color.rgb(130, 130, 130) }
+    pub static fun dark_gray(): Color { return Color.rgb(80, 80, 80) }
+    pub static fun black(): Color { return Color.rgb(0, 0, 0) }
+    pub static fun red(): Color { return Color.rgb(230, 41, 55) }
+    pub static fun orange(): Color { return Color.rgb(255, 161, 0) }
+    pub static fun yellow(): Color { return Color.rgb(253, 249, 0) }
+    pub static fun green(): Color { return Color.rgb(0, 228, 48) }
+    pub static fun blue(): Color { return Color.rgb(0, 121, 241) }
+    pub static fun sky_blue(): Color { return Color.rgb(102, 191, 255) }
+    pub static fun purple(): Color { return Color.rgb(200, 122, 255) }
+    pub static fun pink(): Color { return Color.rgb(255, 109, 194) }
+    pub static fun brown(): Color { return Color.rgb(127, 106, 79) }
+
+    pub fun with_alpha(alpha: uint8): Color {
+        return Color.rgb(self.red, self.green, self.blue, alpha)
+    }
+
+    /// `0xRRGGBBAA`, as the C side reads it.
+    internal fun packed(): uint32 {
+        val rgb = (self.red as uint32) * 65536 + (self.green as uint32) * 256 + (self.blue as uint32)
+        return rgb * 256 + (self.alpha as uint32)
+    }
+}

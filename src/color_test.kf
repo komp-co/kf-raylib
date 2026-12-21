@@ -1,0 +1,12 @@
+import core.assert.assert_eq
+import testing.test
+
+@test
+fun a_color_packs_red_first(): void {
+    assert_eq(Color.rgb(1, 2, 3, 4).packed(), 16909060 as uint32, "0x01020304")
+}
+
+@test
+fun a_color_is_opaque_unless_told(): void {
+    assert_eq(Color.rgb(1, 2, 3).alpha, 255 as uint8, "alpha defaults to solid")
+}

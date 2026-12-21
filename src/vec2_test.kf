@@ -1,0 +1,30 @@
+import core.assert.assert_eq
+import testing.test
+
+/// Whether two points are the same, to within rounding.
+fun near(a: Vec2, b: Vec2): bool { return a.distance_to(b) < 0.001 }
+
+@test
+fun vectors_add_by_coordinate(): void {
+    assert_eq(near(Vec2.new(1, 2) + Vec2.new(3, 5), Vec2.new(4, 7)), true, "x with x and y with y")
+}
+
+@test
+fun vectors_subtract_by_coordinate(): void {
+    assert_eq(near(Vec2.new(1, 2) - Vec2.new(3, 5), Vec2.new(-2, -3)), true, "the left less the right")
+}
+
+@test
+fun distance_is_the_straight_line(): void {
+    assert_eq((Vec2.new(1, 1).distance_to(Vec2.new(4, 5)) - 5.0).abs() < 0.001, true, "a 3-4-5 triangle")
+}
+
+@test
+fun normalizing_keeps_the_direction(): void {
+    assert_eq(near(Vec2.new(0, -8).normalized(), Vec2.new(0, -1)), true, "length 1, still up")
+}
+
+@test
+fun normalizing_zero_gives_zero(): void {
+    assert_eq(near(Vec2.zero().normalized(), Vec2.zero()), true, "no division by zero")
+}

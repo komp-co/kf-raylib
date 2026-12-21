@@ -1,0 +1,46 @@
+extern "C" fun kf_rl_button_down(button: int32): bool
+extern "C" fun kf_rl_button_pressed(button: int32): bool
+extern "C" fun kf_rl_button_released(button: int32): bool
+extern "C" fun kf_rl_mouse_x(): float32
+extern "C" fun kf_rl_mouse_y(): float32
+extern "C" fun kf_rl_mouse_dx(): float32
+extern "C" fun kf_rl_mouse_dy(): float32
+extern "C" fun kf_rl_mouse_wheel(): float32
+
+pub struct Mouse { }
+
+impl Mouse {
+    /// In the window; `Camera.to_world` turns it into a place in the world.
+    pub static fun position(): Vec2 { return Vec2.new(kf_rl_mouse_x(), kf_rl_mouse_y()) }
+
+    /// How far it moved since the last frame.
+    pub static fun movement(): Vec2 { return Vec2.new(kf_rl_mouse_dx(), kf_rl_mouse_dy()) }
+
+    /// How far the wheel turned since the last frame, positive away from you.
+    pub static fun wheel(): float32 { return kf_rl_mouse_wheel() }
+}
+
+@derive(Copy, Equal)
+pub enum MouseButton {
+    Left
+    Right
+    Middle
+}
+
+impl MouseButton {
+    pub fun is_down(): bool { return kf_rl_button_down(self.code()) }
+
+    /// True for the one frame it went down in.
+    pub fun is_pressed(): bool { return kf_rl_button_pressed(self.code()) }
+
+    /// True for the one frame it came up in.
+    pub fun is_released(): bool { return kf_rl_button_released(self.code()) }
+
+    fun code(): int32 {
+        return when (self) {
+            Left => 0
+            Right => 1
+            Middle => 2
+        }
+    }
+}

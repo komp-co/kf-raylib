@@ -1,0 +1,43 @@
+import core.ptr.*
+
+extern "C" fun kf_rl_music_load(path: str): Ptr<uint8>
+extern "C" fun kf_rl_music_free(handle: Ptr<uint8>): void
+extern "C" fun kf_rl_music_play(handle: Ptr<uint8>): void
+extern "C" fun kf_rl_music_update(handle: Ptr<uint8>): void
+extern "C" fun kf_rl_music_stop(handle: Ptr<uint8>): void
+extern "C" fun kf_rl_music_pause(handle: Ptr<uint8>): void
+extern "C" fun kf_rl_music_resume(handle: Ptr<uint8>): void
+extern "C" fun kf_rl_music_volume(handle: Ptr<uint8>, volume: float32): void
+
+/// A long track read from its file as it plays, looping, freed when dropped.
+pub struct Music {
+    val handle: Ptr<uint8>
+}
+
+impl Music {
+    pub static fun load(path: str): Result<Music, RaylibError> {
+        if !kf_rl_available() { return Result.Err(RaylibError.NotInstalled) }
+        if !kf_rl_audio_ready() { return Result.Err(RaylibError.NoAudio) }
+        val handle = unsafe { kf_rl_music_load(path) }
+        if ptr_is_null(handle) { return Result.Err(RaylibError.LoadFailed(String.from(path))) }
+        return Result.Ok(Music { handle: handle })
+    }
+
+    pub fun play(): void { kf_rl_music_play(self.handle) }
+
+    /// Reads on in the file. Call it once a frame, or the music runs dry.
+    pub fun update(): void { kf_rl_music_update(self.handle) }
+
+    pub fun stop(): void { kf_rl_music_stop(self.handle) }
+
+    pub fun pause(): void { kf_rl_music_pause(self.handle) }
+
+    pub fun resume(): void { kf_rl_music_resume(self.handle) }
+
+    /// From 0 to 1, where it starts.
+    pub mutating fun set_volume(volume: float32): void { kf_rl_music_volume(self.handle, volume) }
+}
+
+impl Drop for Music {
+    fun drop(): void { kf_rl_music_free(self.handle) }
+}

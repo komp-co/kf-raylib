@@ -1,0 +1,41 @@
+extern "C" fun sqrtf(x: float32): float32
+
+/// A point, a size or a direction, in pixels; `y` grows downwards.
+@derive(Copy)
+pub struct Vec2 {
+    pub var x: float32
+    pub var y: float32
+}
+
+impl Vec2 {
+    pub static fun new(x: float32, y: float32): Vec2 { return Vec2 { x: x, y: y } }
+
+    pub static fun zero(): Vec2 { return Vec2.new(0.0, 0.0) }
+
+    pub fun scaled(factor: float32): Vec2 { return Vec2.new(self.x * factor, self.y * factor) }
+
+    pub fun length(): float32 { return sqrtf(self.x * self.x + self.y * self.y) }
+
+    pub fun distance_to(other: Vec2): float32 { return (self - other).length() }
+
+    /// The same direction with length 1; zero stays zero.
+    pub fun normalized(): Vec2 {
+        val length = self.length()
+        if length == 0.0 { return Vec2.zero() }
+        return Vec2.new(self.x / length, self.y / length)
+    }
+}
+
+impl Add for Vec2 {
+    fun add(other: &Vec2): Vec2 { return Vec2.new(self.x + other.x, self.y + other.y) }
+}
+
+impl Sub for Vec2 {
+    fun sub(other: &Vec2): Vec2 { return Vec2.new(self.x - other.x, self.y - other.y) }
+}
+
+impl Display for Vec2 {
+    fun display(out: &var dyn Write): void {
+        out.write_str("(${self.x}, ${self.y})".as_str())
+    }
+}

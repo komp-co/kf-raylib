@@ -1,0 +1,38 @@
+import core.assert.assert_eq
+import testing.test
+
+fun horizontal(): Segment { return Segment.new(Vec2.new(0, 10), Vec2.new(20, 10)) }
+
+@test
+fun crossing_segments_meet_where_they_cross(): void {
+    val vertical = Segment.new(Vec2.new(5, 0), Vec2.new(5, 20))
+    val at = horizontal().intersection(vertical) ?: Vec2.new(-1, -1)
+    assert_eq(near(at, Vec2.new(5, 10)), true, "the point on both")
+}
+
+@test
+fun segments_that_would_cross_if_longer_do_not_meet(): void {
+    val short = Segment.new(Vec2.new(30, 0), Vec2.new(30, 20))
+    assert_eq(horizontal().intersection(short) == null, true, "the crossing is past the first one's end")
+}
+
+@test
+fun parallel_segments_do_not_meet(): void {
+    val above = Segment.new(Vec2.new(0, 5), Vec2.new(20, 5))
+    assert_eq(horizontal().intersection(above) == null, true, "no single point is on both")
+}
+
+@test
+fun the_distance_to_a_point_beside_a_segment_is_straight_across(): void {
+    assert_eq(horizontal().distance_to(Vec2.new(8, 14)), 4.0, "the nearest point is above it")
+}
+
+@test
+fun the_distance_to_a_point_past_the_end_is_to_the_end(): void {
+    assert_eq(horizontal().distance_to(Vec2.new(23, 14)), 5.0, "the nearest point is the end, 3 across and 4 up")
+}
+
+@test
+fun the_nearest_point_of_a_segment_is_on_it(): void {
+    assert_eq(near(horizontal().nearest_to(Vec2.new(-5, 0)), Vec2.new(0, 10)), true, "clamped to the start")
+}

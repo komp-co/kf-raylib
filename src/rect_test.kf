@@ -32,3 +32,15 @@ fun a_rect_inside_another_overlaps_it(): void {
 fun the_center_is_halfway_along_both_sides(): void {
     assert_eq(near(tile().center(), Vec2.new(25, 40)), true, "from the corner, not from zero")
 }
+
+@test
+fun the_overlap_of_two_rects_is_the_area_they_share(): void {
+    val shared = tile().overlap(Rect.new(30, 50, 100, 100)) ?: Rect.new(0, 0, 0, 0)
+    val right = shared.x == 30.0 && shared.y == 50.0 && shared.width == 10.0 && shared.height == 10.0
+    assert_eq(right, true, "from the later corner to the earlier far edge")
+}
+
+@test
+fun rects_that_only_touch_have_no_overlap(): void {
+    assert_eq(tile().overlap(Rect.new(40, 20, 5, 5)) == null, true, "an edge is not an area")
+}

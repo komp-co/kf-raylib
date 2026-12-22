@@ -1,0 +1,56 @@
+/// A circle by its center and radius.
+@derive(Copy)
+pub struct Circle {
+    pub var center: Vec2
+    pub var radius: float32
+}
+
+impl Circle {
+    pub static fun new(center: Vec2, radius: float32): Circle {
+        return Circle { center: center, radius: radius }
+    }
+
+    pub fun moved_by(offset: Vec2): Circle { return Circle.new(self.center + offset, self.radius) }
+
+    /// The square around it.
+    pub fun bounds(): Rect {
+        val diameter = self.radius * 2.0
+        return Rect.new(self.center.x - self.radius, self.center.y - self.radius, diameter, diameter)
+    }
+
+    /// The edge is inside.
+    pub fun contains(point: Vec2): bool {
+        val apart = point - self.center
+        return apart.dot(apart) <= self.radius * self.radius
+    }
+
+    /// Whether the two share any area; circles that only touch do not.
+    pub fun overlaps(other: Circle): bool {
+        val apart = other.center - self.center
+        val reach = self.radius + other.radius
+        return apart.dot(apart) < reach * reach
+    }
+
+    /// Whether the circle and the rect share any area, measured to the
+    /// rect's nearest point, so a circle beside a corner does not count.
+    pub fun overlaps_rect(area: Rect): bool {
+        val nearest = Vec2.new(
+            clamped(self.center.x, area.x, area.x + area.width),
+            clamped(self.center.y, area.y, area.y + area.height)
+        )
+        val apart = nearest - self.center
+        return apart.dot(apart) < self.radius * self.radius
+    }
+
+    /// Whether the segment passes through the circle; one that only touches
+    /// the edge does not.
+    pub fun overlaps_segment(line: Segment): bool {
+        return line.distance_to(self.center) < self.radius
+    }
+}
+
+fun clamped(value: float32, low: float32, high: float32): float32 {
+    if value < low { return low }
+    if value > high { return high }
+    return value
+}

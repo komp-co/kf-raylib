@@ -28,3 +28,8 @@ fun normalizing_keeps_the_direction(): void {
 fun normalizing_zero_gives_zero(): void {
     assert_eq(near(Vec2.zero().normalized(), Vec2.zero()), true, "no division by zero")
 }
+
+@test
+fun the_dot_product_of_perpendicular_vectors_is_zero(): void {
+    assert_eq(Vec2.new(3, 0).dot(Vec2.new(0, 4)), 0.0, "nothing of one lies along the other")
+}

@@ -33,6 +33,20 @@ impl Rect {
         return across && point.y >= self.y && point.y < self.y + self.height
     }
 
+    /// The area the two share; null when they share none. Which of its sides
+    /// is shorter tells which way they met: a wide, flat overlap is a hit from
+    /// above or below.
+    pub fun overlap(other: Rect): Rect? {
+        val left = if self.x > other.x { self.x } else { other.x }
+        val top = if self.y > other.y { self.y } else { other.y }
+        val right = if self.x + self.width < other.x + other.width { self.x + self.width } else { other.x + other.width }
+        val bottom = if self.y + self.height < other.y + other.height { self.y + self.height } else { other.y + other.height }
+        if right <= left || bottom <= top { return null }
+        return Rect.new(left, top, right - left, bottom - top)
+    }
+
+    pub fun overlaps_circle(circle: Circle): bool { return circle.overlaps_rect(self) }
+
     /// Whether the two share any area; touching edges do not.
     pub fun overlaps(other: Rect): bool {
         val across = self.x < other.x + other.width && other.x < self.x + self.width

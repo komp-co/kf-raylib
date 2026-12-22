@@ -1,0 +1,69 @@
+import core.assert.assert_eq
+import testing.test
+
+fun ball(): Circle { return Circle.new(Vec2.new(50, 50), 10) }
+
+@test
+fun a_point_on_the_edge_is_inside_a_circle(): void {
+    assert_eq(ball().contains(Vec2.new(60, 50)), true, "the edge belongs to the circle")
+}
+
+@test
+fun a_point_past_the_edge_is_outside_a_circle(): void {
+    assert_eq(ball().contains(Vec2.new(58, 58)), false, "the corner of the square around it is not")
+}
+
+@test
+fun circles_closer_than_their_radii_overlap(): void {
+    assert_eq(ball().overlaps(Circle.new(Vec2.new(65, 50), 6)), true, "15 apart, radii add to 16")
+}
+
+@test
+fun touching_circles_do_not_overlap(): void {
+    assert_eq(ball().overlaps(Circle.new(Vec2.new(70, 50), 10)), false, "they share a point and no area, as rects do")
+}
+
+@test
+fun a_circle_overlaps_a_rect_it_reaches_into(): void {
+    assert_eq(ball().overlaps_rect(Rect.new(55, 0, 100, 100)), true, "the rect starts inside the radius")
+}
+
+@test
+fun a_circle_near_a_rects_corner_does_not_overlap_it(): void {
+    // The bounding boxes overlap; the circle itself stops short of the corner.
+    assert_eq(ball().overlaps_rect(Rect.new(58, 58, 20, 20)), false, "the corner is 11.3 from the center")
+}
+
+@test
+fun a_circle_inside_a_rect_overlaps_it(): void {
+    assert_eq(ball().overlaps_rect(Rect.new(0, 0, 200, 200)), true, "no edge is crossed, and it still counts")
+}
+
+@test
+fun a_rect_overlaps_a_circle_as_the_circle_overlaps_it(): void {
+    assert_eq(Rect.new(55, 0, 100, 100).overlaps_circle(ball()), true, "the same test from the other side")
+}
+
+@test
+fun a_circle_overlaps_a_segment_that_passes_through_it(): void {
+    val across = Segment.new(Vec2.new(0, 55), Vec2.new(100, 55))
+    assert_eq(ball().overlaps_segment(across), true, "the line passes 5 from the center")
+}
+
+@test
+fun a_circle_does_not_overlap_a_segment_that_ends_before_it(): void {
+    val short = Segment.new(Vec2.new(0, 50), Vec2.new(30, 50))
+    assert_eq(ball().overlaps_segment(short), false, "the line, extended, would cross; the segment stops")
+}
+
+@test
+fun a_circles_bounds_are_the_square_around_it(): void {
+    val bounds = ball().bounds()
+    assert_eq(bounds.x == 40.0 && bounds.y == 40.0 && bounds.width == 20.0 && bounds.height == 20.0, true, "corner and size")
+}
+
+@test
+fun a_moved_circle_keeps_its_radius(): void {
+    val moved = ball().moved_by(Vec2.new(5, -5))
+    assert_eq(near(moved.center, Vec2.new(55, 45)) && moved.radius == 10.0, true, "only the center moves")
+}

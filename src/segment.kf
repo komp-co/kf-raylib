@@ -1,0 +1,37 @@
+/// A straight line between two points.
+@derive(Copy)
+pub struct Segment {
+    pub var start: Vec2
+    pub var end: Vec2
+}
+
+impl Segment {
+    pub static fun new(start: Vec2, end: Vec2): Segment { return Segment { start: start, end: end } }
+
+    /// The point both segments pass through; null when they miss each other
+    /// or run parallel.
+    pub fun intersection(other: Segment): Vec2? {
+        val along = self.end - self.start
+        val other_along = other.end - other.start
+        val denominator = along.cross(other_along)
+        if denominator == 0.0 { return null }
+        val between = other.start - self.start
+        val t = between.cross(other_along) / denominator
+        val u = between.cross(along) / denominator
+        if t < 0.0 || t > 1.0 || u < 0.0 || u > 1.0 { return null }
+        return self.start + along.scaled(t)
+    }
+
+    /// The point of the segment closest to `point`.
+    pub fun nearest_to(point: Vec2): Vec2 {
+        val along = self.end - self.start
+        val length_squared = along.dot(along)
+        if length_squared == 0.0 { return self.start }
+        var t = (point - self.start).dot(along) / length_squared
+        if t < 0.0 { t = 0.0 }
+        if t > 1.0 { t = 1.0 }
+        return self.start + along.scaled(t)
+    }
+
+    pub fun distance_to(point: Vec2): float32 { return self.nearest_to(point).distance_to(point) }
+}

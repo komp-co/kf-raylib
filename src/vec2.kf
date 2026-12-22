@@ -14,6 +14,12 @@ impl Vec2 {
 
     pub fun scaled(factor: float32): Vec2 { return Vec2.new(self.x * factor, self.y * factor) }
 
+    pub fun dot(other: Vec2): float32 { return self.x * other.x + self.y * other.y }
+
+    /// How far `other` turns from this one: positive clockwise on screen,
+    /// zero when they are parallel.
+    pub fun cross(other: Vec2): float32 { return self.x * other.y - self.y * other.x }
+
     pub fun length(): float32 { return sqrtf(self.x * self.x + self.y * self.y) }
 
     pub fun distance_to(other: Vec2): float32 { return (self - other).length() }

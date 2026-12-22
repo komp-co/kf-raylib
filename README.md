@@ -63,9 +63,39 @@ kflat 0.30 is the oldest release it builds with.
 | `Texture` | an image loaded from a file, drawn whole or as a sprite from a sheet. |
 | `Sound`, `Music` | a short effect held in memory, and a long looping track streamed from its file. |
 | `Vec2`, `Rect`, `Color` | the values the rest takes: points and sizes, areas with overlap tests, colors by name or by number. |
+| `Circle`, `Segment` | the other shapes things collide as: a ball, a laser, a wall drawn as a line. |
 | `RaylibError` | why something could not be had: no raylib, no window, a file that would not load. |
 
 Every coordinate is a `float32`, in pixels, with y growing downward.
+
+## Collisions
+
+Every shape answers whether it meets another, without a window and without
+raylib loaded:
+
+| Test | Answers |
+|---|---|
+| `rect.contains(point)`, `circle.contains(point)` | whether a point is inside |
+| `rect.overlaps(other)`, `circle.overlaps(other)` | whether two of a kind share any area |
+| `circle.overlaps_rect(rect)`, `rect.overlaps_circle(circle)` | the same across the two, measured to the rect's nearest point |
+| `circle.overlaps_segment(line)` | whether a line passes through a circle |
+| `rect.overlap(other)` | the area two rects share, or null |
+| `line.intersection(other)` | where two lines cross, or null |
+| `line.distance_to(point)`, `line.nearest_to(point)` | how far a point is from a line, and the closest point on it |
+
+Touching is not overlapping: two shapes that only share an edge or a point do
+not overlap, so a ball resting against a wall is not inside it.
+
+`overlap` says which way two rects met. A tall, thin overlap is a hit from the
+side and a wide, flat one a hit from above or below, which is how a ball knows
+whether to bounce back or up:
+
+```kotlin
+when (paddle.overlap(ball.bounds())) {
+    Some(hit) => if hit.width < hit.height { velocity.x = -velocity.x } else { velocity.y = -velocity.y }
+    None => {}
+}
+```
 
 ## The rules ownership keeps
 

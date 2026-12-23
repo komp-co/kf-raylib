@@ -68,6 +68,11 @@ kflat 0.30 is the oldest release it builds with.
 
 Every coordinate is a `float32`, in pixels, with y growing downward.
 
+A shape is drawn as itself: `frame.rect(paddle, color)`,
+`frame.circle(ball, color)` and `frame.line(wall, color)` take the same
+`Rect`, `Circle` and `Segment` the collision tests do, so what a thing
+collides as is what is drawn.
+
 ## Collisions
 
 Every shape answers whether it meets another, without a window and without

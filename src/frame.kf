@@ -50,16 +50,16 @@ impl Frame {
         kf_rl_rect_outline(area.x, area.y, area.width, area.height, thickness, color.packed())
     }
 
-    pub fun circle(center: Vec2, radius: float32, color: Color): void {
-        kf_rl_circle(center.x, center.y, radius, color.packed())
+    pub fun circle(area: Circle, color: Color): void {
+        kf_rl_circle(area.center.x, area.center.y, area.radius, color.packed())
     }
 
-    pub fun circle_outline(center: Vec2, radius: float32, color: Color): void {
-        kf_rl_circle_outline(center.x, center.y, radius, color.packed())
+    pub fun circle_outline(area: Circle, color: Color): void {
+        kf_rl_circle_outline(area.center.x, area.center.y, area.radius, color.packed())
     }
 
-    pub fun line(start: Vec2, end: Vec2, color: Color, thickness: float32 = 1.0): void {
-        kf_rl_line(start.x, start.y, end.x, end.y, thickness, color.packed())
+    pub fun line(segment: Segment, color: Color, thickness: float32 = 1.0): void {
+        kf_rl_line(segment.start.x, segment.start.y, segment.end.x, segment.end.y, thickness, color.packed())
     }
 
     pub fun triangle(a: Vec2, b: Vec2, c: Vec2, color: Color): void {

@@ -1,0 +1,74 @@
+/// A triangle by its three corners, in either order.
+@derive(Copy)
+pub struct Triangle {
+    pub var a: Vec2
+    pub var b: Vec2
+    pub var c: Vec2
+}
+
+impl Triangle {
+    pub static fun new(a: Vec2, b: Vec2, c: Vec2): Triangle { return Triangle { a: a, b: b, c: c } }
+
+    pub fun moved_by(offset: Vec2): Triangle {
+        return Triangle.new(self.a + offset, self.b + offset, self.c + offset)
+    }
+
+    /// The smallest rect around its corners.
+    pub fun bounds(): Rect {
+        val left = min3(self.a.x, self.b.x, self.c.x)
+        val top = min3(self.a.y, self.b.y, self.c.y)
+        return Rect.new(left, top, max3(self.a.x, self.b.x, self.c.x) - left, max3(self.a.y, self.b.y, self.c.y) - top)
+    }
+
+    /// The edges are inside.
+    pub fun contains(point: Vec2): bool {
+        val ab = (self.b - self.a).cross(point - self.a)
+        val bc = (self.c - self.b).cross(point - self.b)
+        val ca = (self.a - self.c).cross(point - self.c)
+        val has_negative = ab < 0.0 || bc < 0.0 || ca < 0.0
+        val has_positive = ab > 0.0 || bc > 0.0 || ca > 0.0
+        return !(has_negative && has_positive)
+    }
+
+    /// The three sides, `a` to `b`, `b` to `c` and `c` to `a`.
+    pub fun edges(): List<Segment> {
+        return [Segment.new(self.a, self.b), Segment.new(self.b, self.c), Segment.new(self.c, self.a)]
+    }
+
+    /// Whether the two share any area; a circle that only touches an edge
+    /// does not.
+    pub fun overlaps_circle(circle: Circle): bool {
+        if self.strictly_contains(circle.center) { return true }
+        while edge in &self.edges() {
+            if edge.distance_to(circle.center) < circle.radius { return true }
+        }
+        return false
+    }
+
+    /// Whether any part of the segment lies in the triangle.
+    pub fun overlaps_segment(segment: Segment): bool {
+        if self.contains(segment.start) { return true }
+        while edge in &self.edges() {
+            if edge.intersection(segment) != null { return true }
+        }
+        return false
+    }
+
+    fun strictly_contains(point: Vec2): bool {
+        if !self.contains(point) { return false }
+        while edge in &self.edges() {
+            if edge.distance_to(point) == 0.0 { return false }
+        }
+        return true
+    }
+}
+
+fun min3(a: float32, b: float32, c: float32): float32 {
+    val low = if a < b { a } else { b }
+    return if low < c { low } else { c }
+}
+
+fun max3(a: float32, b: float32, c: float32): float32 {
+    val high = if a > b { a } else { b }
+    return if high > c { high } else { c }
+}

@@ -62,8 +62,9 @@ impl Frame {
         kf_rl_line(segment.start.x, segment.start.y, segment.end.x, segment.end.y, thickness, color.packed())
     }
 
-    pub fun triangle(a: Vec2, b: Vec2, c: Vec2, color: Color): void {
-        kf_rl_triangle(a.x, a.y, b.x, b.y, c.x, c.y, color.packed())
+    /// The corners may come in either order.
+    pub fun triangle(area: Triangle, color: Color): void {
+        kf_rl_triangle(area.a.x, area.a.y, area.b.x, area.b.y, area.c.x, area.c.y, color.packed())
     }
 
     /// `at` is the text's top-left corner, and `size` its height in pixels.

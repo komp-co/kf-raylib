@@ -63,14 +63,15 @@ kflat 0.30 is the oldest release it builds with.
 | `Texture` | an image loaded from a file, drawn whole or as a sprite from a sheet. |
 | `Sound`, `Music` | a short effect held in memory, and a long looping track streamed from its file. |
 | `Vec2`, `Rect`, `Color` | the values the rest takes: points and sizes, areas with overlap tests, colors by name or by number. |
-| `Circle`, `Segment` | the other shapes things collide as: a ball, a laser, a wall drawn as a line. |
+| `Circle`, `Segment`, `Triangle` | the other shapes things collide as: a ball, a laser, a wall drawn as a line, a ramp or a ship. |
 | `RaylibError` | why something could not be had: no raylib, no window, a file that would not load. |
 
 Every coordinate is a `float32`, in pixels, with y growing downward.
 
 A shape is drawn as itself: `frame.rect(paddle, color)`,
-`frame.circle(ball, color)` and `frame.line(wall, color)` take the same
-`Rect`, `Circle` and `Segment` the collision tests do, so what a thing
+`frame.circle(ball, color)`, `frame.line(wall, color)` and
+`frame.triangle(ship, color)` take the same `Rect`, `Circle`, `Segment` and
+`Triangle` the collision tests do, so what a thing
 collides as is what is drawn.
 
 ## Collisions
@@ -84,6 +85,7 @@ raylib loaded:
 | `rect.overlaps(other)`, `circle.overlaps(other)` | whether two of a kind share any area |
 | `circle.overlaps_rect(rect)`, `rect.overlaps_circle(circle)` | the same across the two, measured to the rect's nearest point |
 | `circle.overlaps_segment(line)` | whether a line passes through a circle |
+| `triangle.contains(point)`, `triangle.overlaps_circle(circle)`, `triangle.overlaps_segment(line)` | the same for a triangle, whose corners may come in either order |
 | `rect.overlap(other)` | the area two rects share, or null |
 | `line.intersection(other)` | where two lines cross, or null |
 | `line.distance_to(point)`, `line.nearest_to(point)` | how far a point is from a line, and the closest point on it |

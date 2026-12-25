@@ -1,0 +1,154 @@
+val BALL_SIZE: float32 = 6
+val BALL_STARTING_SPEED: float32 = 350
+val BALL_SPEED_MULTIPLIER: float32 = 1.05
+/// How steeply a ball leaves a paddle's end; 0 would always return it flat.
+val BALL_MAX_SLOPE: float32 = 0.8
+/// Seconds the ball waits in the middle before each serve.
+val SERVE_DELAY: float32 = 1
+val WINNING_SCORE: int32 = 7
+
+@derive(Equal, Copy)
+enum Side { LEFT, RIGHT }
+
+struct Game {
+    var ball: Circle
+    var ball_velocity: Vec2
+    var left_player: Player
+    var right_player: Player
+    var serve_in: float32
+    var winner: Side?
+}
+
+impl Game {
+    pub static fun new(): Game {
+        var game = Game {
+            ball: Circle.new(Vec2.new(WORLD_WIDTH / 2, WORLD_HEIGHT / 2), BALL_SIZE)
+            ball_velocity: Vec2.zero()
+            left_player: Player.new(PLAYER_WIDTH, Key.W, Key.S)
+            right_player: Player.new(WORLD_WIDTH - 2 * PLAYER_WIDTH, Key.Up, Key.Down)
+            serve_in: SERVE_DELAY
+            winner: null
+        }
+        game.serve_toward(if Random.between(0, 1) == 0 { Side.LEFT } else { Side.RIGHT })
+        return game
+    }
+
+    pub mutating fun update(dt: float32) {
+        if self.is_over() { return }
+
+        self.left_player.update(dt)
+        self.right_player.update(dt)
+
+        if self.serve_in > 0 {
+            self.serve_in = self.serve_in - dt
+            return
+        }
+        self.ball = self.ball.moved_by(self.ball_velocity.scaled(dt))
+
+        // Off the left or right edge: the player on the other side scores.
+        val scorer = when {
+            self.ball.center.x < 0 => Side.RIGHT
+            self.ball.center.x > WORLD_WIDTH => Side.LEFT
+            _ => null
+        }
+        scorer?.let |side| { self.score(*side) }
+
+        self.bounce_off_walls()
+        if self.ball_velocity.x < 0 && self.ball.overlaps_rect(self.left_player.paddle) {
+            self.return_ball(Side.LEFT)
+        }
+        if self.ball_velocity.x > 0 && self.ball.overlaps_rect(self.right_player.paddle) {
+            self.return_ball(Side.RIGHT)
+        }
+    }
+
+    pub fun is_over(): bool {
+        return self.winner != null
+    }
+
+    /// Render the game scene
+    pub fun draw(frame: &Frame) {
+        self.draw_net(frame)
+        self.draw_score(frame, &self.left_player, WORLD_WIDTH / 4)
+        self.draw_score(frame, &self.right_player, WORLD_WIDTH * 3 / 4)
+
+        frame.rect(self.left_player.paddle, Color.white())
+        frame.rect(self.right_player.paddle, Color.white())
+
+        when (self.winner) {
+            Some(winner) => self.draw_winner(frame, winner)
+            None => frame.circle(self.ball, Color.white())
+        }
+    }
+
+    fun draw_winner(frame: &Frame, winner: Side) {
+        val name = if winner == Side.LEFT { "Left" } else { "Right" }
+        self.draw_centered(frame, "${name} player wins!", WORLD_HEIGHT / 2 - 40, 40)
+        self.draw_centered(frame, "Press Space to play again", WORLD_HEIGHT / 2 + 20, 20)
+    }
+
+    fun draw_net(frame: &Frame) {
+        var y: float32 = 0
+        while y < WORLD_HEIGHT {
+            frame.rect(Rect.new(WORLD_WIDTH / 2 - 1, y, 2, 12), Color.dark_gray())
+            y = y + 24
+        }
+    }
+
+    fun draw_score(frame: &Frame, player: &Player, x: float32) {
+        val text = "${player.score}"
+        val width = frame.text_width(&text, 48) as float32
+        frame.text(&text, Vec2.new(x - width / 2, 20), 48, Color.gray())
+    }
+
+    fun draw_centered(frame: &Frame, text: &String, y: float32, size: int32) {
+        val width = frame.text_width(text, size) as float32
+        frame.text(text, Vec2.new(WORLD_WIDTH / 2 - width / 2, y), size, Color.white())
+    }
+
+    /// Flips the vertical direction at the top and bottom walls.
+    mutating fun bounce_off_walls() {
+        val top = self.ball.center.y - self.ball.radius
+        val bottom = self.ball.center.y + self.ball.radius
+        if (top < 0 && self.ball_velocity.y < 0) || (bottom > WORLD_HEIGHT && self.ball_velocity.y > 0) {
+            self.ball_velocity.y = self.ball_velocity.y * -1
+        }
+    }
+
+    /// Sends the ball back from `side`'s paddle, faster. Where it hits sets the
+    /// angle: the middle returns it flat, the ends steeply.
+    mutating fun return_ball(side: Side) {
+        val paddle_center = if side == Side.LEFT { self.left_player.get_center() } else { self.right_player.get_center() }
+        var offset = (self.ball.center.y - paddle_center.y) / (PLAYER_HEIGHT / 2)
+        if offset > 1 { offset = 1 }
+        if offset < -1 { offset = -1 }
+
+        val away: float32 = if side == Side.LEFT { 1 } else { -1 }
+        val speed = self.ball_velocity.length() * BALL_SPEED_MULTIPLIER
+        self.ball_velocity = Vec2.new(away, offset * BALL_MAX_SLOPE).normalized().scaled(speed)
+    }
+
+    mutating fun score(side: Side) {
+        if side == Side.LEFT { self.left_player.score() } else { self.right_player.score() }
+        val points = if side == Side.LEFT { self.left_player.score } else { self.right_player.score }
+        if points >= WINNING_SCORE {
+            self.winner = side
+            return
+        }
+        // The player who lost the point receives the next serve.
+        self.serve_toward(if side == Side.LEFT { Side.RIGHT } else { Side.LEFT })
+    }
+
+    /// Puts the ball in the middle and the paddles back, then serves toward
+    /// `side` after a moment, up or down at random.
+    mutating fun serve_toward(side: Side) {
+        self.ball.center = Vec2.new(WORLD_WIDTH / 2, WORLD_HEIGHT / 2)
+        self.left_player.center()
+        self.right_player.center()
+
+        val across = if side == Side.LEFT { -BALL_STARTING_SPEED } else { BALL_STARTING_SPEED }
+        val down = if Random.between(0, 1) == 0 { -BALL_STARTING_SPEED / 2 } else { BALL_STARTING_SPEED / 2 }
+        self.ball_velocity = Vec2.new(across, down)
+        self.serve_in = SERVE_DELAY
+    }
+}

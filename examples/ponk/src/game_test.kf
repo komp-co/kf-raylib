@@ -1,0 +1,68 @@
+import core.assert.assert_eq
+import testing.test
+
+/// A game with the ball in play, heading left at `velocity`.
+fun rally(velocity: Vec2): Game {
+    var game = Game.new()
+    game.serve_in = 0
+    game.ball_velocity = velocity
+    return game
+}
+
+@test
+fun a_returned_ball_heads_the_other_way(): void {
+    var game = rally(Vec2.new(-300, 0))
+    game.return_ball(Side.LEFT)
+    assert_eq(game.ball_velocity.x > 0, true, "back toward the right")
+}
+
+@test
+fun a_returned_ball_is_faster(): void {
+    var game = rally(Vec2.new(-300, 0))
+    game.return_ball(Side.LEFT)
+    assert_eq(game.ball_velocity.length() > 300, true, "sped up")
+}
+
+@test
+fun a_ball_hitting_a_paddles_middle_returns_flat(): void {
+    var game = rally(Vec2.new(-300, 120))
+    game.ball.center = game.left_player.get_center()
+    game.return_ball(Side.LEFT)
+    assert_eq(game.ball_velocity.y, 0.0, "no slope off the middle")
+}
+
+@test
+fun a_ball_hitting_below_the_middle_returns_downward(): void {
+    var game = rally(Vec2.new(-300, 0))
+    game.ball.center = game.left_player.get_center() + Vec2.new(0, 30)
+    game.return_ball(Side.LEFT)
+    assert_eq(game.ball_velocity.y > 0, true, "angled down")
+}
+
+@test
+fun a_point_is_served_to_the_player_who_lost_it(): void {
+    var game = rally(Vec2.new(-300, 0))
+    game.score(Side.LEFT)
+    assert_eq(game.ball_velocity.x > 0, true, "toward the right player")
+}
+
+@test
+fun the_ball_waits_before_a_serve(): void {
+    var game = rally(Vec2.new(-300, 0))
+    game.score(Side.RIGHT)
+    assert_eq(game.serve_in, SERVE_DELAY, "a pause before play")
+}
+
+@test
+fun the_winning_point_ends_the_game(): void {
+    var game = rally(Vec2.new(-300, 0))
+    while _ in 0..WINNING_SCORE { game.score(Side.RIGHT) }
+    assert_eq(game.winner == Side.RIGHT, true, "right wins at the winning score")
+}
+
+@test
+fun a_point_short_of_winning_does_not_end_the_game(): void {
+    var game = rally(Vec2.new(-300, 0))
+    while _ in 0..WINNING_SCORE - 1 { game.score(Side.LEFT) }
+    assert_eq(game.is_over(), false, "still playing")
+}

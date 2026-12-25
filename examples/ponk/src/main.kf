@@ -1,0 +1,35 @@
+val WORLD_WIDTH: float32 = 960
+val WORLD_HEIGHT: float32 = 540
+
+fun main(): int32 {
+    var window = Window.open("ponk", WORLD_WIDTH as int32, WORLD_HEIGHT as int32, resizable = true).ok() ?: return 1
+    window.limit_frame_rate(120)
+
+    var game = Game.new()
+
+    while window.is_open() {
+        if game.is_over() && Key.Space.is_pressed() { game = Game.new() }
+        game.update(window.delta_time())
+
+        val frame = window.begin_frame()
+        frame.clear(Color.black())
+        frame.set_camera(fitted_camera(&window))
+        game.draw(&frame)
+    }
+
+    return 0
+}
+
+/// Shows the whole world, as large as the window allows, in its middle.
+fun fitted_camera(window: &Window): Camera {
+    val size = window.size()
+    val across = size.x / WORLD_WIDTH
+    val down = size.y / WORLD_HEIGHT
+    val zoom = if across < down { across } else { down }
+    return Camera {
+        target: Vec2.new(WORLD_WIDTH / 2.0, WORLD_HEIGHT / 2.0),
+        offset: size.scaled(0.5),
+        zoom: zoom,
+        rotation: 0.0
+    }
+}

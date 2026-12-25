@@ -1,0 +1,42 @@
+val PLAYER_WIDTH: float32 = 10
+val PLAYER_HEIGHT: float32 = 100
+val PLAYER_SPEED: float32 = 400
+
+struct Player {
+    var paddle: Rect
+    var score: int32
+    val up: Key
+    val down: Key
+}
+
+impl Player {
+    pub static fun new(x: float32, up: Key, down: Key): Player {
+        val paddle = Rect.new(x, WORLD_HEIGHT / 2 - PLAYER_HEIGHT / 2, PLAYER_WIDTH, PLAYER_HEIGHT)
+        return Player { paddle, score: 0, up, down }
+    }
+
+    pub fun get_center(): Vec2 {
+        return self.paddle.center()
+    }
+
+    /// Moves with its keys, and stops at the top and bottom walls.
+    pub mutating fun update(dt: float32) {
+        var dy: float32 = 0
+        if self.up.is_down() { dy = dy - PLAYER_SPEED * dt }
+        if self.down.is_down() { dy = dy + PLAYER_SPEED * dt }
+        val lowest = WORLD_HEIGHT - PLAYER_HEIGHT
+        var y = self.paddle.y + dy
+        if y < 0 { y = 0 }
+        if y > lowest { y = lowest }
+        self.paddle.y = y
+    }
+
+    /// Back to the middle of its side.
+    pub mutating fun center() {
+        self.paddle.y = WORLD_HEIGHT / 2 - PLAYER_HEIGHT / 2
+    }
+
+    pub mutating fun score() {
+        self.score = self.score + 1
+    }
+}

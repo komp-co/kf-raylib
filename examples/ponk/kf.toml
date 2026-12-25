@@ -1,0 +1,10 @@
+[project]
+name = "ponk"
+version = "0.1.0"
+kind = "bin"
+kflat = "0.32"
+
+[dependencies]
+kf_raylib = { path = "../.." }
+[dev-dependencies]
+komp_test = "0.2"

@@ -1,0 +1,8 @@
+# Written by komp: the exact source of every fetched dependency.
+schema = 1
+
+[[package]]
+name = "komp_test"
+version = "0.2.0"
+source = { git = "https://github.com/komp-co/komp-test", rev = "5630350474473a769bb3182e3a3f639cc981d205" }
+index = "https://github.com/komp-co/index"

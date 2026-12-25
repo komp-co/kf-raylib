@@ -31,7 +31,12 @@ fun main(): int32 {
 }
 ```
 
-`examples/starter` is this program; `komp run examples/starter` runs it.
+## Examples
+
+| Example | Run it with |
+|---|---|
+| `examples/starter`: the program above | `komp run examples/starter` |
+| `examples/ponk`: two-player Pong. W and S move the left paddle, Up and Down the right; first to 7 wins. | `komp run examples/ponk` |
 
 ## Setting up
 
@@ -47,7 +52,8 @@ Name it as a dependency, by path or from git:
 kflat = "0.30"
 
 [dependencies]
-kf_raylib = { path = "../kf-raylib" }
+kf_raylib = { git = "https://github.com/komp-co/kf-raylib" }
+# or, from a checkout: kf_raylib = { path = "../kf-raylib" }
 ```
 
 kflat 0.30 is the oldest release it builds with.
